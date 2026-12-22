@@ -1,1 +1,3 @@
 config/database.php
+config/createUser.php
+node_modules/
