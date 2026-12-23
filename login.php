@@ -1,3 +1,48 @@
+<?php
+session_start();
+
+require_once "config/database.php";
+
+$erreur = "";
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+    // Recuperer les informations saisies dans le formulaire
+    $email = $_POST["email"];
+    $password = $_POST["password"];
+
+    // Chercher lutilisateur avec son email
+    $sql = "SELECT * FROM utilisateurs WHERE email = ?";
+
+    // Preparer et executer la requete
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$email]);
+
+    // Recuperer lutilisateur
+    $utilisateur = $stmt->fetch(PDO::FETCH_ASSOC); /*recuperer les informations de l'utilisateur sous forme de tableau associatif */
+
+    if ($utilisateur && password_verify($password, $utilisateur["password"])) {
+
+        // Changer l'identifiant de session
+        session_regenerate_id(true);
+
+        // Enregistrer les informations de l'utilisateur
+        $_SESSION["id_utilisateur"] = $utilisateur["id_utilisateur"];
+        $_SESSION["nom"] = $utilisateur["nom"];
+
+        // Rediriger vers le tableau de bord
+        header("Location: dashboard.php");
+        exit;
+
+    } else {
+
+        $erreur = "Email ou mot de passe incorrect.";
+
+    }
+
+
+}
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -16,6 +61,12 @@
         </h1>
 
         <form method="POST" action="">
+
+            <?php if ($erreur != ""): ?>  
+                <p class="text-red-600 mb-4">
+                    <?= htmlspecialchars($erreur) ?>
+                </p>
+            <?php endif; ?>
 
             <div class="mb-4">
                 <label class="block mb-2 font-medium">
